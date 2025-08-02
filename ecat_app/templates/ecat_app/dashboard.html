@@ -1,0 +1,143 @@
+{% extends 'ecat_app/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Your Dashboard</h2>
+
+    <div class="row">
+        <!-- Quick Stats Card -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5>Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <h6>Total Tests</h6>
+                            <h3>{{ total_attempts }}</h3>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Chapter Tests</h6>
+                            <h3>{{ chapter_attempts }}</h3>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Mock Tests</h6>
+                            <h3>{{ mock_attempts }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weak Areas Card -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5>Weak Areas</h5>
+                </div>
+                <div class="card-body">
+                    {% if weak_areas %}
+                        <ul class="list-group">
+                            {% for area in weak_areas %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ area.chapter.name }}
+                                <span class="badge bg-danger rounded-pill">Weak</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <a href="#" class="btn btn-sm btn-outline-primary mt-3">View All Weak Areas</a>
+                    {% else %}
+                        <p>No weak areas identified yet. Keep practicing!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Test Attempts Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5>Recent Test Attempts</h5>
+        </div>
+        <div class="card-body">
+            {% if test_attempts %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Test</th>
+                                <th>Score</th>
+                                <th>Time Taken</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in test_attempts %}
+                            <tr>
+                                <td>{{ attempt.date_taken|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if attempt.chapter %}
+                                        {{ attempt.chapter.name }}
+                                    {% else %}
+                                        Mock Test
+                                    {% endif %}
+                                </td>
+                                <td>{{ attempt.score }}</td>
+                                <td>
+                                    {{ attempt.time_taken|time:"i:s" }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="#" class="btn btn-sm btn-outline-primary">View All Attempts</a>
+            {% else %}
+                <p>No test attempts yet. Start practicing!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="container mt-4">
+    <!-- Streak & Heatmap Row -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="fas fa-fire me-2"></i>Study Streak</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ current_streak }}</h1>
+                    <p class="mb-0">day streak</p>
+                    {% if current_streak > 0 %}
+                    <small class="text-muted">Last practiced: {{ last_practice_date|date:"M d" }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5>Weekly Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        {% for day in activity_heatmap %}
+                        <div class="heatmap-day rounded" 
+                             data-bs-toggle="tooltip" 
+                             title="{{ day.date|date:'D M j' }}: {{ day.count }} test{{ day.count|pluralize }}"
+                             style="width: 30px; height: 30px; background-color: rgba(0, 123, 255, {{ day.intensity }});">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rest of your existing dashboard content -->
+{% endblock %}
+

@@ -1,0 +1,20 @@
+{% extends 'ecat_app/base.html' %}
+
+{% block title %}Subjects{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Subjects</h2>
+<div class="row">
+    {% for subject in subjects %}
+    <div class="col-md-4 mb-4">
+        <div class="card subject-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ subject.name }}</h5>
+                <p class="card-text">Practice questions chapter by chapter</p>
+                <a href="{% url 'chapter_list' subject.id %}" class="btn btn-primary">View Chapters</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'ecat_app/base.html' %}
+
+{% block title %}ECAT Mock Test{% endblock %}
+
+{% block extra_css %}
+<style>
+    .question-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        border-left: 4px solid #4361ee;
+        transition: transform 0.3s ease;
+    }
+    
+    .question-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .timer-container {
+        background: #1b263b;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+    
+    .timer {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #4cc9f0;
+    }
+    
+    .form-check-label {
+        cursor: pointer;
+        padding-left: 5px;
+    }
+    
+    .form-check-input {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Timer functionality
+    let timeLeft = 3600; // 60 minutes in seconds
+    const timerElement = document.getElementById('timer');
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        
+        if (timeLeft <= 0) {
+            document.getElementById('test-form').submit();
+        } else {
+            timeLeft--;
+            setTimeout(updateTimer, 1000);
+        }
+    }
+    
+    // Start timer when page loads
+    window.onload = function() {
+        updateTimer();
+        
+        // Update hidden time_taken field when submitting
+        document.getElementById('test-form').addEventListener('submit', function() {
+            document.getElementById('time_taken').value = 3600 - timeLeft;
+        });
+    };
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">ECAT Mock Test</h2>
+        <div class="timer-container">
+            <i class="fas fa-clock me-2"></i>
+            Time Remaining: <span id="timer" class="timer">60:00</span>
+        </div>
+    </div>
+
+    <form id="test-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="time_taken" id="time_taken" value="3600">
+        
+        {% for question in questions %}
+        <div class="question-card">
+            <h5 class="mb-3">Question {{ forloop.counter }}</h5>
+            <p class="fw-semibold">{{ question.text }}</p>
+            
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" 
+                       name="question_{{ question.id }}" 
+                       id="q{{ question.id }}_1" 
+                       value="1">
+                <label class="form-check-label" for="q{{ question.id }}_1">
+                    {{ question.option1 }}
+                </label>
+            </div>
+            
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" 
+                       name="question_{{ question.id }}" 
+                       id="q{{ question.id }}_2" 
+                       value="2">
+                <label class="form-check-label" for="q{{ question.id }}_2">
+                    {{ question.option2 }}
+                </label>
+            </div>
+            
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" 
+                       name="question_{{ question.id }}" 
+                       id="q{{ question.id }}_3" 
+                       value="3">
+                <label class="form-check-label" for="q{{ question.id }}_3">
+                    {{ question.option3 }}
+                </label>
+            </div>
+            
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="radio" 
+                       name="question_{{ question.id }}" 
+                       id="q{{ question.id }}_4" 
+                       value="4">
+                <label class="form-check-label" for="q{{ question.id }}_4">
+                    {{ question.option4 }}
+                </label>
+            </div>
+            
+            {% if question.explanation %}
+            <div class="collapse" id="explanation{{ question.id }}">
+                <div class="card card-body bg-light">
+                    <strong>Explanation:</strong> {{ question.explanation }}
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary mt-2" type="button" 
+                    data-bs-toggle="collapse" 
+                    data-bs-target="#explanation{{ question.id }}">
+                Show Explanation
+            </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                <i class="fas fa-paper-plane me-2"></i> Submit Test
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
